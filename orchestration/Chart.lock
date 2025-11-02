@@ -1,0 +1,12 @@
+dependencies:
+- name: fullstack
+  repository: file://charts/fullstack
+  version: 2.0.1
+- name: database
+  repository: file://charts/database
+  version: 1.0.0
+- name: phpmyadmin
+  repository: file://charts/phpmyadmin
+  version: 1.0.1
+digest: sha256:141e07dbf613728c97714314d858c611cab36446fd060b50192d61391d1c7b32
+generated: "2025-08-18T16:26:46.48593634+03:00"

@@ -1,0 +1,27 @@
+{{- if $.Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "phpmyadmin.name" . }}-http
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  rules:
+  - host: {{ $.Values.url }}
+    http:
+      paths:
+      - path: /phpmyadmin(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: {{ include "phpmyadmin.name" . }}-service
+            port:
+              number: {{ $.Values.service.port }}
+  {{- with $.Values.ingress.tls }}
+  tls:  
+    {{- toYaml .  | nindent 4 }}
+  {{- end }}
+{{- end }}

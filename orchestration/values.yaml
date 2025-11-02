@@ -1,0 +1,76 @@
+variable:
+  lien: &lien library.demo.com
+  autoscale: &autoscale true
+  minInstace: &minInstance 2
+  maxInstace: &maxInstance 100
+  image: &image akamatatra/librairie
+  tagFullstack: &tagFullstack prod
+  tagUpdAte: &tagUpdAte blueviolet 
+  port: &port 5000
+  nombrePodIndispo: &nombrePodIndispo 1
+  nombrePodMAJ: &nombrePodMAJ 1 
+
+
+fullstack:
+  nameOverride: python
+  fullnameOverride: pythonfullstack
+  port: *port
+  images:
+    repository: *image
+    tag: *tagFullstack
+    # tag: *tagUpdAte
+  autoscaling:
+    enabled: *autoscale 
+    minReplicas: *minInstance
+    maxReplicas: *maxInstance
+    targetCPUUtilizationPercentage: 80
+  strategy:
+    type: RollingUpdate
+    maxUnavailable: *nombrePodIndispo
+    maxSurge: *nombrePodMAJ
+  url: *lien
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations: 
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      kubernetes.io/tls-acme: "true"
+    tls: 
+      - secretName: demo-tls
+        hosts:
+          - library.demo.com
+
+database:
+  nameOverride: database 
+  fullnameOverride: databasemysql
+  image: 
+    repository: mysql
+    tag: 5.7
+  volumeHost:
+    capacity: 5Gi
+    hostPath: /opt/disque_dur_memoire/mysql
+    
+phpmyadmin:
+  nodePorts:
+    enabled: false 
+    service:
+      type: ClusterIP
+      nodePort: 30017
+  nameOverride: phpadmin
+  fullnameOverride: phpmyadmin
+  env:
+    variables:
+      PMA_HOST: "mysql"
+      PMA_PORT: "3306"
+  url: *lien
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations: 
+      nginx.ingress.kubernetes.io/rewrite-target: /$2
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      kubernetes.io/tls-acme: "true"
+    tls: 
+      - secretName: demo-tls
+        hosts:
+          - library.demo.com

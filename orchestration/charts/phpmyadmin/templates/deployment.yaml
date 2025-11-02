@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "phpmyadmin.fullname" . }}
+  labels:
+    {{- include "phpmyadmin.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "phpmyadmin.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "phpmyadmin.labels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: {{ include "phpmyadmin.fullname" . }}
+          image: phpmyadmin/phpmyadmin
+          envFrom:
+            - configMapRef:
+                name: {{ include "phpmyadmin.name" . }}-env
+          ports:
+            - containerPort: {{ $.Values.service.port }}
